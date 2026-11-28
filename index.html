@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="Operation Codex"/>
   <meta name="theme-color" content="#07090b"/>
   <title>Operation Codex</title>
-  <style>html, body { margin: 0; padding: 0; background: #07090b !important; height: 100%; } body { padding-bottom: env(safe-area-inset-bottom, 0px); } html { height: -webkit-fill-available; }</style>
+  <style>html, body { margin: 0; padding: 0; background: #07090b !important; height: 100%; } html { height: -webkit-fill-available; } @media (display-mode: standalone) { html, body { height: 100vh !important; } }</style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
@@ -92,6 +92,13 @@ const globalCSS = `
   @media (min-width: 1024px) {
     #root { max-width: 100%; border-left: none; border-right: none; }
     body { background: ${C.bg}; font-size: 17px; }
+  }
+  /* iOS home-screen app (black-translucent status bar): height:100% and
+     -webkit-fill-available come up short by the status-bar height, leaving a
+     black strip at the bottom. 100vh is the full screen in standalone mode. */
+  @media (display-mode: standalone) {
+    html, body { height: 100vh !important; }
+    #root { bottom: auto; height: 100vh; }
   }
   input, textarea, button, select { font-family: 'Share Tech Mono', monospace; }
   /* Prevent iOS Safari zoom on input tap — font-size must be >= 16px */
