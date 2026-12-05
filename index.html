@@ -93,6 +93,16 @@ const globalCSS = `
     #root { max-width: 100%; border-left: none; border-right: none; }
     body { background: ${C.bg}; font-size: 17px; }
   }
+  /* Safari on iPhone: stretch the app down behind the bottom toolbar so there
+     is no empty strip under the footer. --toolbar-gap is how much of the
+     screen the toolbar covers (0 elsewhere); bottom bars add it as padding so
+     their buttons and text stay above the toolbar. */
+  :root { --toolbar-gap: 0px; }
+  @supports (height: 100lvh) {
+    :root { --toolbar-gap: calc(100lvh - 100dvh); }
+    html, body { height: 100lvh !important; }
+    #root { bottom: auto; height: 100lvh; }
+  }
   /* iOS home-screen app (black-translucent status bar): height:100% and
      -webkit-fill-available come up short by the status-bar height, leaving a
      black strip at the bottom. 100vh is the full screen in standalone mode. */
@@ -410,7 +420,7 @@ function BottomSheet({ onClose, title, children }) {
   return (
     <div style={{ position:"absolute", inset:0, background:"rgba(0,0,0,0.85)", zIndex:200, display:"flex", flexDirection:"column", justifyContent:"flex-end", animation:"fadeIn 0.15s ease both" }}
       onClick={e => e.target===e.currentTarget && onClose()}>
-      <div style={{ background:C.panel, borderTop:`1px solid ${C.borderBright}`, borderRadius:"18px 18px 0 0", maxHeight:"90vh", overflowY:"auto", animation:"slideUp 0.25s ease both" }}>
+      <div style={{ background:C.panel, borderTop:`1px solid ${C.borderBright}`, borderRadius:"18px 18px 0 0", maxHeight:"90vh", overflowY:"auto", paddingBottom:"var(--toolbar-gap,0px)", animation:"slideUp 0.25s ease both" }}>
         <div style={{ display:"flex", justifyContent:"center", padding:"10px 0 2px" }}>
           <div style={{ width:36, height:3, background:C.border, borderRadius:2 }}/>
         </div>
@@ -501,7 +511,7 @@ function FilterPickerSheet({ src, onConfirm, onClose }) {
   const [selected, setSelected] = useState("classified");
   return (
     <div style={{ position:"absolute", inset:0, background:"rgba(0,0,0,0.92)", zIndex:300, display:"flex", flexDirection:"column", justifyContent:"flex-end", animation:"fadeIn 0.15s ease both" }}>
-      <div style={{ background:C.panel, borderTop:`1px solid ${C.borderBright}`, borderRadius:"18px 18px 0 0", animation:"slideUp 0.25s ease both" }}>
+      <div style={{ background:C.panel, borderTop:`1px solid ${C.borderBright}`, borderRadius:"18px 18px 0 0", paddingBottom:"var(--toolbar-gap,0px)", animation:"slideUp 0.25s ease both" }}>
         <div style={{ display:"flex", justifyContent:"center", padding:"10px 0 2px" }}>
           <div style={{ width:36, height:3, background:C.border, borderRadius:2 }}/>
         </div>
@@ -757,7 +767,7 @@ function DossierList({ stories, onOpen, onNew, onDelete, syncState, onSync, stre
       </div>
 
       {/* Footer */}
-      <div style={{ background:C.panel, borderTop:`1px solid ${C.border}`, padding:"5px 16px", paddingBottom:"max(16px,env(safe-area-inset-bottom,16px))", display:"flex", justifyContent:"space-between", fontSize:7, color:C.muted, letterSpacing:"0.1em", flexShrink:0 }}>
+      <div style={{ background:C.panel, borderTop:`1px solid ${C.border}`, padding:"5px 16px", paddingBottom:"calc(max(16px,env(safe-area-inset-bottom,16px)) + var(--toolbar-gap,0px))", display:"flex", justifyContent:"space-between", fontSize:7, color:C.muted, letterSpacing:"0.1em", flexShrink:0 }}>
         <span>OPERATION CODEX // FOR THE CONTINUITY. FOR THE MISSION.</span>
         <span style={{ animation:"blink 3s infinite", color:C.blueDim }}>● SECURE</span>
       </div>
@@ -808,9 +818,9 @@ function ChaptersSheet({ story, onUpdate, onClose }) {
           onChange={e=>setActiveChapter({...activeChapter,content:e.target.value})}
           autoFocus
           placeholder={`Write notes for "${activeChapter.title}" here...\n\nScene ideas, dialogue, character beats, research — anything that belongs in this chapter.`}
-          style={{ flex:1, width:"100%", background:"transparent", border:"none", resize:"none", color:C.white, fontFamily:"'Special Elite',serif", fontSize:16, lineHeight:1.95, padding:"22px 22px", outline:"none", overflowY:"scroll", WebkitOverflowScrolling:"touch", paddingBottom:"max(30px,env(safe-area-inset-bottom,30px))" }}
+          style={{ flex:1, width:"100%", background:"transparent", border:"none", resize:"none", color:C.white, fontFamily:"'Special Elite',serif", fontSize:16, lineHeight:1.95, padding:"22px 22px", outline:"none", overflowY:"scroll", WebkitOverflowScrolling:"touch", paddingBottom:"calc(max(30px,env(safe-area-inset-bottom,30px)) + var(--toolbar-gap,0px))" }}
         />
-        <div style={{ background:C.panel, borderTop:`1px solid ${C.border}`, padding:"6px 18px", paddingBottom:"max(6px,env(safe-area-inset-bottom,6px))", fontSize:9, color:C.muted, textAlign:"right", letterSpacing:"0.1em", flexShrink:0 }}>
+        <div style={{ background:C.panel, borderTop:`1px solid ${C.border}`, padding:"6px 18px", paddingBottom:"calc(max(6px,env(safe-area-inset-bottom,6px)) + var(--toolbar-gap,0px))", fontSize:9, color:C.muted, textAlign:"right", letterSpacing:"0.1em", flexShrink:0 }}>
           {(activeChapter.content||"").split(/\s+/).filter(Boolean).length} words
         </div>
       </div>
@@ -937,7 +947,7 @@ function EvidenceSheet({ story, onUpdate, onClose }) {
               <CIAImage src={lightbox.src} filter={lightbox.filter} height={260} showStamp style={{ borderRadius:6, marginBottom:12 }}/>
             </div>
           </div>
-          <div style={{ padding:"12px 20px", paddingBottom:"max(12px,env(safe-area-inset-bottom,12px))", display:"flex", flexDirection:"column", gap:8 }}>
+          <div style={{ padding:"12px 20px", paddingBottom:"calc(max(12px,env(safe-area-inset-bottom,12px)) + var(--toolbar-gap,0px))", display:"flex", flexDirection:"column", gap:8 }}>
             <input value={lightbox.caption||""} onChange={e=>{updateCaption(lightbox.id,e.target.value);setLightbox({...lightbox,caption:e.target.value});}}
               placeholder="Add a caption..."
               style={{ width:"100%", background:"rgba(255,255,255,0.07)", border:`1px solid ${C.border}`, borderRadius:8, padding:"11px 14px", color:C.white, fontSize:12, outline:"none" }}/>
@@ -1094,10 +1104,10 @@ function SectionWriter({ section, onSave }) {
         onChange={e=>setContent(e.target.value)}
         autoFocus
         placeholder="Write here..."
-        style={{ flex:1, minHeight:0, width:"100%", background:"transparent", border:"none", resize:"none", color:C.white, fontFamily:"'Special Elite',serif", fontSize:16, lineHeight:1.95, padding:"22px 22px", outline:"none", overflowY:"scroll", WebkitOverflowScrolling:"touch", paddingBottom:"max(30px,env(safe-area-inset-bottom,30px))" }}
+        style={{ flex:1, minHeight:0, width:"100%", background:"transparent", border:"none", resize:"none", color:C.white, fontFamily:"'Special Elite',serif", fontSize:16, lineHeight:1.95, padding:"22px 22px", outline:"none", overflowY:"scroll", WebkitOverflowScrolling:"touch", paddingBottom:"calc(max(30px,env(safe-area-inset-bottom,30px)) + var(--toolbar-gap,0px))" }}
       />
       {/* Footer */}
-      <div style={{ background:C.panel, borderTop:`1px solid ${C.border}`, padding:"6px 18px", paddingBottom:"max(6px,env(safe-area-inset-bottom,6px))", fontSize:9, color:C.muted, textAlign:"right", letterSpacing:"0.1em", flexShrink:0 }}>
+      <div style={{ background:C.panel, borderTop:`1px solid ${C.border}`, padding:"6px 18px", paddingBottom:"calc(max(6px,env(safe-area-inset-bottom,6px)) + var(--toolbar-gap,0px))", fontSize:9, color:C.muted, textAlign:"right", letterSpacing:"0.1em", flexShrink:0 }}>
         {wordCount} words · {content.length} chars
       </div>
     </div>
@@ -1442,7 +1452,7 @@ function ScreenplayWriter({ chapter, onSave }) {
             )}
 
             {/* Main icon bar — Cold War redacted style */}
-            <div style={{ background:"#0d1015", borderTop:`2px solid ${C.borderBright}`, display:"flex", alignItems:"stretch", paddingBottom:"max(6px,env(safe-area-inset-bottom,6px))" }}>
+            <div style={{ background:"#0d1015", borderTop:`2px solid ${C.borderBright}`, display:"flex", alignItems:"stretch", paddingBottom:"calc(max(6px,env(safe-area-inset-bottom,6px)) + var(--toolbar-gap,0px))" }}>
 
               {/* Classified menu button */}
               <button onClick={()=>setShowQuickInsert(v=>!v)}
@@ -1563,9 +1573,9 @@ function ScreenplayWriter({ chapter, onSave }) {
             onChange={e=>setNotes(e.target.value)}
             autoFocus
             placeholder={"Chapter notes, research, ideas, character beats...\n\nThis is your scratch pad for this chapter — anything that helps you write it."}
-            style={{ flex:1, minHeight:0, width:"100%", background:"transparent", border:"none", resize:"none", color:C.white, fontFamily:"'Special Elite',serif", fontSize:16, lineHeight:1.95, padding:"22px 22px", outline:"none", overflowY:"scroll", WebkitOverflowScrolling:"touch", paddingBottom:"max(30px,env(safe-area-inset-bottom,30px))" }}
+            style={{ flex:1, minHeight:0, width:"100%", background:"transparent", border:"none", resize:"none", color:C.white, fontFamily:"'Special Elite',serif", fontSize:16, lineHeight:1.95, padding:"22px 22px", outline:"none", overflowY:"scroll", WebkitOverflowScrolling:"touch", paddingBottom:"calc(max(30px,env(safe-area-inset-bottom,30px)) + var(--toolbar-gap,0px))" }}
           />
-          <div style={{ background:C.panel, borderTop:`1px solid ${C.border}`, padding:"6px 18px", paddingBottom:"max(6px,env(safe-area-inset-bottom,6px))", fontSize:9, color:C.muted, textAlign:"right", letterSpacing:"0.1em", flexShrink:0 }}>
+          <div style={{ background:C.panel, borderTop:`1px solid ${C.border}`, padding:"6px 18px", paddingBottom:"calc(max(6px,env(safe-area-inset-bottom,6px)) + var(--toolbar-gap,0px))", fontSize:9, color:C.muted, textAlign:"right", letterSpacing:"0.1em", flexShrink:0 }}>
             {notesWords} words
           </div>
         </>
@@ -1791,9 +1801,9 @@ function CharacterArcSheet({ story, onUpdate, onClose, initialTab="characters" }
           onChange={e=>saveBeatNote(activeBeat.arcId, activeBeat.beatIndex, e.target.value)}
           autoFocus
           placeholder={`Write your notes for "${beat && beat.beat}" here...`}
-          style={{ flex:1, minHeight:0, width:"100%", background:"transparent", border:"none", resize:"none", color:C.white, fontFamily:"'Special Elite',serif", fontSize:16, lineHeight:1.9, padding:"22px 22px", outline:"none", overflowY:"scroll", WebkitOverflowScrolling:"touch", paddingBottom:"max(30px,env(safe-area-inset-bottom,30px))" }}
+          style={{ flex:1, minHeight:0, width:"100%", background:"transparent", border:"none", resize:"none", color:C.white, fontFamily:"'Special Elite',serif", fontSize:16, lineHeight:1.9, padding:"22px 22px", outline:"none", overflowY:"scroll", WebkitOverflowScrolling:"touch", paddingBottom:"calc(max(30px,env(safe-area-inset-bottom,30px)) + var(--toolbar-gap,0px))" }}
         />
-        <div style={{ background:C.panel, borderTop:`1px solid ${C.border}`, padding:"6px 18px", paddingBottom:"max(6px,env(safe-area-inset-bottom,6px))", fontSize:9, color:C.muted, textAlign:"right", letterSpacing:"0.1em", flexShrink:0 }}>
+        <div style={{ background:C.panel, borderTop:`1px solid ${C.border}`, padding:"6px 18px", paddingBottom:"calc(max(6px,env(safe-area-inset-bottom,6px)) + var(--toolbar-gap,0px))", fontSize:9, color:C.muted, textAlign:"right", letterSpacing:"0.1em", flexShrink:0 }}>
           {(storyArcNotes[key]||"").split(/\s+/).filter(Boolean).length} words
         </div>
       </div>
@@ -1914,7 +1924,7 @@ function CharacterArcSheet({ story, onUpdate, onClose, initialTab="characters" }
           </button>
         ))}
       </div>
-      <div style={{ flex:1, minHeight:0, overflowY:"auto", WebkitOverflowScrolling:"touch", padding:"16px 20px", paddingBottom:"max(24px,env(safe-area-inset-bottom,24px))" }}>
+      <div style={{ flex:1, minHeight:0, overflowY:"auto", WebkitOverflowScrolling:"touch", padding:"16px 20px", paddingBottom:"calc(max(24px,env(safe-area-inset-bottom,24px)) + var(--toolbar-gap,0px))" }}>
 
       {/* ── CHARACTERS TAB ── */}
       {tab==="characters" && (
@@ -2187,11 +2197,11 @@ function PlotTimeline({ story, onUpdate, onClose }) {
           onChange={e=>{ setEditText(e.target.value); if(activeCard.type==="beat") saveNote(activeCard.key,e.target.value); else updatePlotPoint(activeCard.id,{note:e.target.value}); }}
           autoFocus
           placeholder={`Write your notes for "${activeCard.title}" here...`}
-          style={{ flex:1, minHeight:0, width:"100%", background:"transparent", border:"none", resize:"none", color:"rgba(255,255,255,0.9)", fontFamily:"'Special Elite',serif", fontSize:16, lineHeight:1.95, padding:"20px 22px", outline:"none", overflowY:"scroll", WebkitOverflowScrolling:"touch", paddingBottom:"max(30px,env(safe-area-inset-bottom,30px))", zIndex:1, position:"relative" }}
+          style={{ flex:1, minHeight:0, width:"100%", background:"transparent", border:"none", resize:"none", color:"rgba(255,255,255,0.9)", fontFamily:"'Special Elite',serif", fontSize:16, lineHeight:1.95, padding:"20px 22px", outline:"none", overflowY:"scroll", WebkitOverflowScrolling:"touch", paddingBottom:"calc(max(30px,env(safe-area-inset-bottom,30px)) + var(--toolbar-gap,0px))", zIndex:1, position:"relative" }}
         />
 
         {/* Footer */}
-        <div style={{ background:"rgba(0,0,0,0.5)", borderTop:`1px solid rgba(255,255,255,0.06)`, padding:"6px 18px", paddingBottom:"max(6px,env(safe-area-inset-bottom,6px))", fontSize:9, color:"rgba(255,255,255,0.3)", textAlign:"right", letterSpacing:"0.1em", flexShrink:0, zIndex:1 }}>
+        <div style={{ background:"rgba(0,0,0,0.5)", borderTop:`1px solid rgba(255,255,255,0.06)`, padding:"6px 18px", paddingBottom:"calc(max(6px,env(safe-area-inset-bottom,6px)) + var(--toolbar-gap,0px))", fontSize:9, color:"rgba(255,255,255,0.3)", textAlign:"right", letterSpacing:"0.1em", flexShrink:0, zIndex:1 }}>
           {editText.split(/\s+/).filter(Boolean).length} words
         </div>
       </div>
@@ -2378,7 +2388,7 @@ function PlotTimeline({ story, onUpdate, onClose }) {
       </div>
 
       {/* Legend */}
-      <div style={{ background:"rgba(3,8,16,0.9)", borderTop:"1px solid #4fc3f711", padding:"8px 16px", paddingBottom:"max(8px,env(safe-area-inset-bottom,8px))", display:"flex", gap:14, alignItems:"center", flexShrink:0, zIndex:10, backdropFilter:"blur(10px)" }}>
+      <div style={{ background:"rgba(3,8,16,0.9)", borderTop:"1px solid #4fc3f711", padding:"8px 16px", paddingBottom:"calc(max(8px,env(safe-area-inset-bottom,8px)) + var(--toolbar-gap,0px))", display:"flex", gap:14, alignItems:"center", flexShrink:0, zIndex:10, backdropFilter:"blur(10px)" }}>
         {[{color:"#4fc3f7",label:"Story Beats"},{color:"#4fc3f7",label:"Chapters"},{color:"#e8a020",label:"Plot Points"},{color:"#50aa60",label:"Complete"}].map((l,i)=>(
           <div key={i} style={{ display:"flex", alignItems:"center", gap:5 }}>
             <div style={{ width:7, height:7, borderRadius:"50%", background:l.color, boxShadow:`0 0 6px ${l.color}` }}/>
